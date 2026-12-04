@@ -30,6 +30,8 @@ export interface Settings {
   textSpeed: 'normal' | 'fast' | 'instant';
   /** v5 — retours haptiques (si l'appareil le permet). */
   haptics: boolean;
+  /** Ambiance saisonnière (neige, décors de Noël) pendant la période : désactivable. */
+  seasonalFx: boolean;
 }
 
 export interface SaveData {
@@ -223,6 +225,7 @@ export function defaultSave(): SaveData {
       reducedMotion: false,
       textSpeed: 'normal',
       haptics: true,
+      seasonalFx: true,
     },
     story: { step: 0, choices: {}, endingSeen: false, history: [] },
     levels: {},
@@ -354,6 +357,7 @@ export function sanitize(raw: unknown): SaveData {
       reducedMotion: bool(t.reducedMotion, false),
       textSpeed: oneOf(t.textSpeed, ['normal', 'fast', 'instant'] as const, 'normal'),
       haptics: bool(t.haptics, true),
+      seasonalFx: bool(t.seasonalFx, true),
     };
   }
   if (isObj(s.story)) {

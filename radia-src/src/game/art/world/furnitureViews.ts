@@ -8,6 +8,7 @@
 import { PAL, OUTLINE, ellipse, fillShaded, gloss, glow, groundShadow, heartPath, roundRect, shade as kitShade, sparkle, starPath } from '../kit';
 import type { AnyFurnitureId } from '../../../data/world/furniture';
 import { drawMagazine } from './careers';
+import { drawNoel } from './furnitureNoel';
 import type { MagazineId } from '../../../data/world/ids';
 
 type C = CanvasRenderingContext2D;
@@ -194,7 +195,7 @@ export function drawView(c: C, id: AnyFurnitureId, view: View, w: number, h: num
     case 'desk': table(c, w, h, col, view, 'desk'); return true;
     case 'banquet-table': table(c, w, h, col, view, 'banquet'); return true;
     case 'bookshelf': case 'wardrobe': case 'game-shelf': case 'dresser': cabinet(c, w, h, col, view, id); return true;
-    default: return false;
+    default: return drawNoel(c, id, w, h, col);
   }
 }
 

@@ -110,6 +110,11 @@ export const CLOTH_SLOTS = {
   // cadeau unique et légendaire (jamais en vente, ni butin, ni récompense : voir src/events/necklace)
   'ac-eclat': 'acc',
   'cr-gold': 'crown', 'cr-flowers': 'crown', 'cr-tiara': 'crown',
+  // --- collection d'hiver (Noël)
+  'top-noel-sweater': 'top', 'top-noel-cream': 'top',
+  'dr-noel-pull': 'dress', 'dr-noel-velvet': 'dress', 'dr-noel-evening': 'dress', 'dr-noel-snow': 'dress',
+  'jk-noel-coat': 'jacket', 'jk-noel-camel': 'jacket',
+  'hd-noel-santa': 'acc', 'hd-noel-antlers': 'acc', 'hd-noel-beanie': 'acc', 'ac-noel-scarf': 'acc', 'ea-noel-snow': 'acc',
 } as const;
 export type ClothId = keyof typeof CLOTH_SLOTS;
 

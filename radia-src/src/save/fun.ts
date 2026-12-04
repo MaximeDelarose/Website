@@ -4,6 +4,7 @@
  * toute valeur invalide retombe sur sa valeur par défaut, on ne plante jamais.
  */
 import { defaultNecklace, sanitizeNecklace, type NecklaceState } from '../events/necklace/state';
+import { defaultAdvent, defaultFlipper, sanitizeAdvent, sanitizeFlipper, type AdventState, type FlipperState } from '../season/state';
 
 export interface Endless2 {
   /** Générateurs : niveau d'amélioration (1..) et XP de maîtrise, par identifiant ('gen:flowers'…). */
@@ -154,6 +155,10 @@ export interface FunState {
   pensee: { state: 'none' | 'later' | 'accepted' | 'refused' | 'error'; at: number };
   /** Simplification de l'économie : les anciens TICKETS (casino + événements) ont été convertis en pièces, UNE seule fois (1 ticket = 10 pièces). */
   economy: TicketsMerge;
+  /** Calendrier de l'Avent : cases ouvertes par année (jamais retirées). */
+  advent: AdventState;
+  /** Flipper ♡ : records, objectifs, plafonds quotidiens de récompenses. */
+  flipper: FlipperState;
 }
 
 /** `merged` : conversion faite ; `tickets` : tickets trouvés ; `coins` : pièces versées ; `seen` : message d'information déjà montré. */
@@ -181,6 +186,8 @@ export const defaultFun = (): FunState => ({
   economy: { merged: true, tickets: 0, coins: 0, at: 0, seen: true },
   necklace: defaultNecklace(),
   notifs: [],
+  advent: defaultAdvent(),
+  flipper: defaultFlipper(),
 });
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -276,6 +283,8 @@ export function sanitizeFun(raw: unknown): FunState {
   if (Array.isArray(raw.thoughts)) d.thoughts = raw.thoughts.filter(isObj).slice(-60).map((t) => ({ at: num(t.at, 0, 0, 1e15), text: typeof t.text === 'string' ? t.text.slice(0, 700) : '', ...(typeof t.idx === 'number' && Number.isFinite(t.idx) ? { idx: Math.floor(t.idx) } : {}), ...(t.kept === true ? { kept: true } : {}) })).filter((t) => t.text);
   if (isObj(raw.pensee)) { const st = raw.pensee.state; d.pensee = { state: st === 'later' || st === 'accepted' || st === 'refused' || st === 'error' ? st : 'none', at: num(raw.pensee.at, 0, 0, 1e15) }; }
   d.notifs = strArr(raw.notifs, 300);
+  d.advent = sanitizeAdvent(raw.advent);
+  d.flipper = sanitizeFlipper(raw.flipper);
   return d;
 }
 

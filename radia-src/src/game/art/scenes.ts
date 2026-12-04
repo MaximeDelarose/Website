@@ -16,7 +16,7 @@ import { drawRadiaNow, drawAugusteCutout } from './world/radiaNow';
 import { drawItem } from './items';
 import { drawEclatMemory } from '../../events/necklace/memoryArt';
 
-export type Theme = 'title' | 'garden' | 'paris' | 'souvenirs' | 'royaume' | 'monde';
+export type Theme = 'title' | 'noel' | 'garden' | 'paris' | 'souvenirs' | 'royaume' | 'monde';
 export type Layer = 'far' | 'mid' | 'near';
 
 type C = CanvasRenderingContext2D;
@@ -60,7 +60,7 @@ function cloud(c: C, x: number, y: number, s: number, color: string, alpha = 0.8
 }
 
 /** Silhouette de toits parisiens (cheminées), pleine jusqu'en bas de `base`. */
-function rooftops(c: C, f: Frame, base: number, hmax: number, color: string, seed: number, windows?: string) {
+function rooftops(c: C, f: Frame, base: number, hmax: number, color: string, seed: number, windows?: string, snow?: string) {
   const r = seeded(seed);
   c.fillStyle = color;
   let x = -10;
@@ -85,6 +85,26 @@ function rooftops(c: C, f: Frame, base: number, hmax: number, color: string, see
   c.lineTo(f.w + 10, base + 2);
   c.closePath();
   c.fill();
+  if (snow) {
+    // fine couche de neige irrégulière sur le faîte de chaque immeuble (jamais de gros blocs blancs)
+    const t = 3.2 * f.u;
+    c.fillStyle = snow;
+    for (const [bx, bw, bh] of blocks) {
+      const roof = bh * 0.22;
+      c.beginPath();
+      c.moveTo(bx, base - bh + roof);
+      c.lineTo(bx + bw * 0.12, base - bh);
+      c.lineTo(bx + bw * 0.88, base - bh);
+      c.lineTo(bx + bw, base - bh + roof);
+      c.lineTo(bx + bw * 0.96, base - bh + roof + t * 0.8);
+      for (let k = 6; k >= 0; k--) {
+        const px = bx + bw * (0.08 + 0.84 * (k / 6));
+        c.quadraticCurveTo(px + bw * 0.07, base - bh + t * (1.2 + ((k * 7 + Math.round(bx)) % 5) * 0.35), px, base - bh + t * 0.7);
+      }
+      c.closePath();
+      c.fill();
+    }
+  }
   if (windows) {
     c.fillStyle = windows;
     for (const [bx, bw, bh] of blocks) {
@@ -307,6 +327,41 @@ const THEMES: Record<Theme, Record<Layer, Painter>> = {
     near: (c, f) => {
       flowerBush(c, -10 * f.u, f.h + 10 * f.u, 90 * f.u, 5, [PAL.roseVif, '#FFFFFF', PAL.peche]);
       flowerBush(c, f.w + 10 * f.u, f.h + 16 * f.u, 84 * f.u, 9, [PAL.rose, PAL.lavande, '#FFFFFF']);
+      lamp(c, 22 * f.u, f.h - 30 * f.u, 150 * f.u, f.u);
+    },
+  },
+  // ----------------------------------------------------------- Noël (accueil de la période de fêtes)
+  noel: {
+    far: (c, f) => {
+      sky(c, f, [[0, '#6E5BB4'], [0.16, '#9A7CCB'], [0.28, '#D9A0D4'], [0.36, '#FFC4CF'], [0.44, '#FFDCC8'], [0.6, '#E7C2EA'], [1, '#B7A2EA']]);
+      glow(c, f.w * 0.72, f.hz - 18 * f.u, f.w * 0.42, '#FFD79A', 0.55);
+      glow(c, f.w * 0.26, f.hz * 0.5, f.w * 0.3, '#FFE9F2', 0.28);
+      stars(c, f, 46, f.hz * 0.62, 5, '#FFF6D8');
+      cloud(c, f.w * 0.18, f.hz * 0.38, f.u * 1.3, '#F6DDF2', 0.55);
+      cloud(c, f.w * 0.84, f.hz * 0.2, f.u * 1.0, '#F6DDF2', 0.45);
+      // Tour Eiffel illuminée : lueur dorée, silhouette violette, petits points lumineux, phare au sommet
+      const ex = f.w * 0.74, eb = f.hz + 4 * f.u, eh = f.hz * 0.78;
+      glow(c, ex, eb - eh * 0.45, eh * 0.55, '#FFD479', 0.4);
+      eiffelSil(c, ex, eb, eh, '#7E69B8', '#FFE08A');
+      glow(c, ex, eb - eh * 1.04, 16 * f.u, '#FFF2B8', 0.9);
+      sparkle(c, ex, eb - eh * 1.04, 11 * f.u, '#FFFFFF', 0.95);
+      rooftops(c, f, f.hz + 6 * f.u, 46 * f.u, '#8D78C4', 11, undefined, 'rgba(255,255,255,0.88)');
+    },
+    mid: (c, f) => {
+      rooftops(c, f, f.hz + 22 * f.u, 34 * f.u, '#7A66B4', 21, 'rgba(255,214,130,0.95)', 'rgba(255,255,255,0.92)');
+      // petite lueur chaude sur les fenêtres
+      c.fillStyle = vgrad(c, f.hz + 20 * f.u, f.hz + 80 * f.u, [[0, 'rgba(122,102,180,1)'], [1, 'rgba(183,162,234,0)']]);
+      c.fillRect(0, f.hz + 20 * f.u, f.w, 60 * f.u);
+    },
+    near: (c, f) => {
+      // congères douces aux deux coins du bas (jamais derrière les boutons : le bas du décor est sous les menus)
+      const bank = (x: number, rx: number, ry: number) => {
+        const g = c.createRadialGradient(x, f.h + ry * 0.2, 4, x, f.h + ry * 0.2, rx);
+        g.addColorStop(0, 'rgba(255,255,255,0.98)'); g.addColorStop(1, 'rgba(236,226,252,0.9)');
+        c.fillStyle = g; c.beginPath(); c.ellipse(x, f.h + ry * 0.35, rx, ry, 0, Math.PI, 0); c.fill();
+      };
+      bank(10 * f.u, 120 * f.u, 36 * f.u);
+      bank(f.w - 6 * f.u, 110 * f.u, 32 * f.u);
       lamp(c, 22 * f.u, f.h - 30 * f.u, 150 * f.u, f.u);
     },
   },

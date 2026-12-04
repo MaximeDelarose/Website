@@ -172,6 +172,20 @@ export const CLOTHES: Record<ClothId, ClothDef> = {
   'cr-gold': C('cr-gold', 'Couronne dorée', ['royal'], 300, { diamonds: 25 }),
   'cr-flowers': C('cr-flowers', 'Couronne de fleurs', ['romantic'], 140),
   'cr-tiara': C('cr-tiara', 'Diadème de perles', ['royal', 'stage'], 380, { diamonds: 35 }),
+  // --- collection d'hiver (Noël) : disponible toute l'année, une partie offerte par le calendrier de l'Avent
+  'top-noel-sweater': C('top-noel-sweater', 'Pull de Noël rouge', ['casual', 'romantic'], 120),
+  'top-noel-cream': C('top-noel-cream', 'Pull norvégien crème', ['casual', 'chic'], 130, { fabric: 2 }),
+  'dr-noel-pull': C('dr-noel-pull', 'Robe-pull de Noël', ['casual', 'romantic'], 170, { fabric: 3 }),
+  'dr-noel-velvet': C('dr-noel-velvet', 'Robe de velours rouge', ['chic', 'romantic'], 300, { fabric: 5 }),
+  'dr-noel-evening': C('dr-noel-evening', 'Robe de soirée émeraude et or', ['chic', 'stage'], 340, { fabric: 5, diamonds: 20 }),
+  'dr-noel-snow': C('dr-noel-snow', 'Robe reine des neiges', ['romantic', 'royal'], 420, { fabric: 6, diamonds: 30, gift: true }),
+  'jk-noel-coat': C('jk-noel-coat', 'Manteau rouge à col de fourrure', ['chic', 'romantic'], 330, { fabric: 4 }),
+  'jk-noel-camel': C('jk-noel-camel', 'Manteau camel ceinturé', ['chic'], 300, { fabric: 4 }),
+  'hd-noel-santa': C('hd-noel-santa', 'Bonnet du Père Noël', ['casual', 'romantic'], 70),
+  'hd-noel-antlers': C('hd-noel-antlers', 'Serre-tête de renne', ['casual', 'romantic'], 90, { gift: true }),
+  'hd-noel-beanie': C('hd-noel-beanie', 'Bonnet rayé à pompon', ['casual'], 90),
+  'ac-noel-scarf': C('ac-noel-scarf', 'Écharpe rouge et blanche', ['casual', 'chic'], 100),
+  'ea-noel-snow': C('ea-noel-snow', 'Boucles flocons', ['romantic', 'chic'], 90),
 };
 
 export interface HairDef { id: HairId; name: string; coins: number; starter?: boolean }

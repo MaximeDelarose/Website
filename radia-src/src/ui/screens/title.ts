@@ -5,7 +5,10 @@ import { attachResourceInfo } from '../components/resourceInfo';
 import { h, tap } from '../dom';
 import { ui } from '../ui';
 import { icon } from '../icons';
-import { save, audio } from '../../core/app';
+import { save, audio, reducedFx } from '../../core/app';
+import { seasonActive } from '../../season';
+import { mountXmasFx, type XmasFx } from '../../season/fx';
+import { xmasTree, xmasGifts } from '../../season/decor';
 import { checkAchievements, bark, setBarkSink, stat } from '../../core/progress';
 import { drawAugusteFull } from '../../game/art/characters';
 import { drawRadiaNow, lookKey, augusteCutout, warmAuguste } from '../../game/art/world/radiaNow';
@@ -133,7 +136,8 @@ function titleArt(): { el: HTMLCanvasElement; stop: () => void } {
 }
 
 export function showTitle(): void {
-  setBackdrop('title');
+  const xmasOn = seasonActive(save.data.settings.seasonalFx);
+  setBackdrop(xmasOn ? 'noel' : 'title');
   setDim(0);
   const art = titleArt();
   const btn = (label: string, cls: string, fn: () => void, delay: number, extra?: Node) => {
@@ -208,9 +212,12 @@ export function showTitle(): void {
   const scr = h('div.title-screen',
     topBar,
     h('div', h('div.title-logo', 'RADIA ', h('span.heart', '♡')), h('div.title-sub', 'Un petit monde, rien que pour toi.')),
-    h('div.title-art', art.el),
+    h('div.title-art', art.el, ...(xmasOn ? [xmasTree(), xmasGifts()] : [])),
     menu);
+  if (xmasOn) scr.classList.add('xmas');
   ui.showScreen(scr);
+  let xmasFx: XmasFx | null = null;
+  if (xmasOn) xmasFx = mountXmasFx(scr, scr.querySelector('.title-art') as HTMLElement, { reduced: reducedFx() });
   setBarkSink((text) => ui.bubble(text, window.innerWidth * 0.5, window.innerHeight * 0.45, 3000));
   if (shouldAnnounceFree(save.data)) {
     // jamais par-dessus une autre fenêtre (Nouveautés, cadeau du jour…) : on attend qu'elle soit fermée
@@ -229,6 +236,7 @@ export function showTitle(): void {
     audio.playMusic();
     art.stop();
     offEco();
+    xmasFx?.dispose();
     setBarkSink(null);
     await fn();
   }
