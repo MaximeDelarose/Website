@@ -57,3 +57,7 @@
 .fp-chk { width: 18px; text-align: center; color: #ffd877; font-weight: 800; }
 .fp-go { font-size: 20px; }
 html.reduced-motion .fp-hint i, html.reduced-motion .fp-banner.jackpot b { animation: none; }
+
+.fp-lvl { margin-top: 3px; font-size: 11px; font-weight: 700; color: #ffe4f1; line-height: 1; }
+.fp-lvlbar { height: 5px; margin: 3px auto 0; width: 150px; max-width: 80%; border-radius: 3px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+.fp-lvlbar i { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #ff8fc0, #ffd877); transition: width .25s; }

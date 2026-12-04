@@ -3,13 +3,14 @@
  * ne redessine que le vivant : bumpers, étoiles, couloirs, batteurs, billes, étincelles, scores flottants. Les halos sont des sprites
  * pré-rendus (aucun `shadowBlur` en boucle) pour rester fluide sur iPhone. Les effets restent en périphérie de la bille : ils ne la cachent jamais.
  */
-import { ARC, BUMPERS, DIAMONDS, LANES, MID_X, PLUNGER, RAMP, STARS, arcPoints, mirX } from './board';
+import { themeOf, type Theme } from './levels';
+import { ARC, DIAMONDS, LANES, MID_X, PLUNGER, RAMP, STARS, arcPoints, mirX } from './board';
 import { flipperTip } from './physics';
 import type { Seg } from './physics';
 import type { FlipperGame } from './game';
 
 const BW = 360, BH = 640;
-const PINK = '#ff8fc0', PINK2 = '#ffc2dc', GOLD = '#ffd877', CREAM = '#fff4d8';
+const PINK2 = '#ffc2dc', GOLD = '#ffd877', CREAM = '#fff4d8';
 
 type Cv = HTMLCanvasElement;
 const mk = (w: number, h: number): Cv => { const c = document.createElement('canvas'); c.width = Math.max(2, Math.ceil(w)); c.height = Math.max(2, Math.ceil(h)); return c; };
@@ -79,7 +80,7 @@ function buildSprites(k: number): Sprites {
     c.lineWidth = Math.max(1, k * 0.7); c.strokeStyle = 'rgba(255,255,255,.85)'; c.stroke();
   }
   // bumper : bouton rose brillant, anneau doré, cœur
-  const R = BUMPERS[0].r; const ps = Math.ceil((R * 2 + 14) * k); const bump = mk(ps, ps); {
+  const R = 20; const ps = Math.ceil((R * 2 + 14) * k); const bump = mk(ps, ps); {
     const c = bump.getContext('2d')!; c.scale(k, k); const m = (R * 2 + 14) / 2;
     const ring = c.createLinearGradient(0, m - R, 0, m + R); ring.addColorStop(0, '#fff2c0'); ring.addColorStop(0.5, GOLD); ring.addColorStop(1, '#d99a3c');
     c.beginPath(); c.arc(m, m, R + 2.5, 0, Math.PI * 2); c.fillStyle = ring; c.fill();
@@ -102,7 +103,7 @@ function railPath(c: CanvasRenderingContext2D, g: FlipperGame): void {
   void g;
 }
 
-function buildStatic(k: number, g: FlipperGame, sp: Sprites): { base: Cv; rails: Cv } {
+function buildStatic(k: number, g: FlipperGame, sp: Sprites, th: Theme): { base: Cv; rails: Cv } {
   const base = mk(BW * k, BH * k); const c = base.getContext('2d')!; c.scale(k, k);
   // vide autour du plateau
   // (le vide autour reste transparent : le dégradé de l'écran apparaît)
@@ -110,7 +111,7 @@ function buildStatic(k: number, g: FlipperGame, sp: Sprites): { base: Cv; rails:
   // surface de jeu
   c.save(); railPath(c, g); c.lineTo(318, 640); c.lineTo(14, 640); c.closePath(); c.clip();
   const pf = c.createRadialGradient(MID_X, 230, 20, MID_X, 330, 420);
-  pf.addColorStop(0, '#5a3f9c'); pf.addColorStop(0.5, '#3d2a78'); pf.addColorStop(1, '#25194f');
+  pf.addColorStop(0, th.pfA); pf.addColorStop(0.5, th.pfB); pf.addColorStop(1, th.pfC);
   c.fillStyle = pf; c.fillRect(0, 0, BW, BH);
   // petites étoiles et cœurs tamisés
   let s = 7;
@@ -140,7 +141,7 @@ function buildStatic(k: number, g: FlipperGame, sp: Sprites): { base: Cv; rails:
         if (sg.id === 'flap') continue;
         const gold = sg.tag === 'ramp';
         const rub = sg.tag === 'sling';
-        const col2 = rub ? '#ffb1d3' : gold ? GOLD : sg.id.startsWith('guide') || sg.id.startsWith('post') ? '#c4a8ff' : PINK;
+        const col2 = rub ? '#ffb1d3' : gold ? GOLD : sg.id.startsWith('guide') || sg.id.startsWith('post') ? '#c4a8ff' : th.rail;
         x.strokeStyle = col2;
         x.lineWidth = pass === 'glow' ? (rub ? 9 : 8) : rub ? 3.4 : 2.2;
         x.globalAlpha = pass === 'glow' ? 0.22 : 1;
@@ -189,10 +190,12 @@ export class Renderer {
     this.canvas.width = Math.round(cssW * d); this.canvas.height = Math.round(cssH * d);
     this.k = (cssW * d) / BW;
     this.sp = buildSprites(this.k);
-    const st = buildStatic(this.k, this.g, this.sp);
+    const st = buildStatic(this.k, this.g, this.sp, themeOf(this.g.level));
     this.base = st.base; this.rails = st.rails;
   }
-  setGame(g: FlipperGame): void { this.g = g; const st = buildStatic(this.k, g, this.sp); this.base = st.base; this.rails = st.rails; }
+  /** Nouvelle ambiance (changement de niveau). */
+  retheme(): void { const st = buildStatic(this.k, this.g, this.sp, themeOf(this.g.level)); this.base = st.base; this.rails = st.rails; }
+  setGame(g: FlipperGame): void { this.g = g; const st = buildStatic(this.k, g, this.sp, themeOf(g.level)); this.base = st.base; this.rails = st.rails; }
 
   draw(v: Visual): void {
     const c = this.ctx, g = this.g, sp = this.sp, k = this.k;
@@ -246,7 +249,7 @@ export class Renderer {
     }
 
     // bumpers
-    for (const b of BUMPERS) {
+    for (const b of g.bumpers) {
       const f = v.bumper[b.id] ?? 0;
       const sc = 1 + f * 0.16;
       const size = (b.r * 2 + 14) * sc;
@@ -262,7 +265,7 @@ export class Renderer {
       const y0 = PLUNGER.y + 12 + pull;
       c.moveTo(PLUNGER.x - 7, y0); for (let i = 0; i < 6; i++) { c.lineTo(PLUNGER.x + (i % 2 ? -7 : 7), y0 + 2 + ((628 - y0) * (i + 1)) / 6); } c.stroke();
       const grd = c.createLinearGradient(PLUNGER.x - 12, 0, PLUNGER.x + 12, 0); grd.addColorStop(0, '#ffd1e6'); grd.addColorStop(1, '#ff8fc0');
-      c.fillStyle = grd; c.beginPath(); c.roundRect(PLUNGER.x - 11, y0 - 6, 22, 7, 3); c.fill(); c.restore();
+      c.fillStyle = grd; c.fillRect(PLUNGER.x - 11, y0 - 6, 22, 7); c.restore();
     }
 
     // billes + traînées

@@ -25,6 +25,8 @@ const seg = (id: string, ax: number, ay: number, bx: number, by: number, e = 0.4
 const circ = (id: string, x: number, y: number, r: number, e: number, tag: string, kick?: number): Circ => ({ k: 'circ', id, c: { x, y }, r, e, tag, kick });
 
 /** Polyligne de l'arc supérieur (de gauche à droite). */
+export const bumperCollider = (b: { id: string; x: number; y: number; r: number }, kick = 560): Circ => circ(b.id, b.x, b.y, b.r, 0.6, 'bumper', kick);
+
 export function arcPoints(n = 36): Vec[] {
   const pts: Vec[] = [];
   for (let i = 0; i <= n; i++) {

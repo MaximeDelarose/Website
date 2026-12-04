@@ -12,7 +12,7 @@ import { parisKey, trustedNow } from '../season/clock';
 import { BALLS_PER_GAME, OBJECTIVES, currentObjective, launch, newGame, press, update, type Fx, type FlipperGame } from './game';
 import { Renderer, newVisual, type Visual } from './render';
 import { settle, type Payout } from './rewards';
-import { BUMPERS } from './board';
+import { levelDef, MAX_LEVEL } from './levels';
 import { sanitizeFlipper } from '../season/state';
 
 const BW = 360, BH = 640;
@@ -41,12 +41,15 @@ export function openFlipper(): Promise<void> {
 
     /* ----- DOM ----- */
     const score = h('b.fp-score', '0');
+    const lvlTxt = h('span.fp-lvltxt');
+    const lvlBar = h('i');
+    const lvl = h('div.fp-lvl', lvlTxt, h('div.fp-lvlbar', lvlBar));
     const balls = h('div.fp-balls');
     const mult = h('div.fp-mult', '×1');
     const obj = h('div.fp-obj');
     const back = h('button.fp-btn.fp-back', { 'aria-label': 'Pause et retour' }, '‹');
     const pauseBtn = h('button.fp-btn.fp-pause', { 'aria-label': 'Pause' }, '❚❚');
-    const hud = h('div.fp-hud', back, h('div.fp-mid', h('small', 'SCORE'), score), h('div.fp-right', balls, pauseBtn));
+    const hud = h('div.fp-hud', back, h('div.fp-mid', h('small', 'SCORE'), score, lvl), h('div.fp-right', balls, pauseBtn));
     const sub = h('div.fp-sub', obj, mult);
     const canvas = h('canvas.fp-canvas');
     const stage = h('div.fp-stage', canvas);
@@ -77,7 +80,7 @@ export function openFlipper(): Promise<void> {
     const paintHud = (): void => {
       if (g.balls !== lastBalls) {
         lastBalls = g.balls; balls.replaceChildren();
-        for (let i = 0; i < BALLS_PER_GAME; i++) balls.append(h(`span.fp-ball${i < g.balls ? '.on' : ''}`, '♡'));
+        for (let i = 0; i < Math.max(BALLS_PER_GAME, g.balls); i++) balls.append(h(`span.fp-ball${i < g.balls ? '.on' : ''}`, '♡'));
       }
       if (g.mult !== lastMult) {
         lastMult = g.mult; mult.textContent = `×${g.mult}`; mult.classList.toggle('hot', g.mult > 1);
@@ -86,6 +89,14 @@ export function openFlipper(): Promise<void> {
       const o = currentObjective(g);
       const txt = o ? o.text : 'Tous les objectifs ♡';
       if (txt !== lastObj) { lastObj = txt; obj.textContent = ''; obj.append(h('span.fp-star', '★'), h('span', txt)); }
+    };
+    let lastLvl = -1;
+    const paintLevel = (): void => {
+      const d = g.level <= MAX_LEVEL ? levelDef(g.level) : null;
+      const prev = g.level > 1 ? levelDef(g.level - 1).goal : 0;
+      lvlTxt.textContent = d ? `Niveau ${g.level} · ${fmt(d.goal)}` : 'Niveau max ♡';
+      lvlBar.style.width = `${d ? Math.max(0, Math.min(100, ((g.score - prev) / (d.goal - prev)) * 100)) : 100}%`;
+      lastLvl = g.level;
     };
     const paintScore = (dt: number): void => {
       if (shownScore < g.score) { shownScore = Math.min(g.score, shownScore + Math.max(37, (g.score - shownScore) * Math.min(1, dt * 9))); score.textContent = fmt(Math.round(shownScore)); }
@@ -142,11 +153,13 @@ export function openFlipper(): Promise<void> {
         case 'drain': if (!f.multi) { audio.play('fpDrain'); haptic('fpFlip'); } vis.glow = 0; break;
         case 'nudge': break;
         case 'objective': audio.play('fpJackpot', 1.1); haptic('fpJackpot'); shower(34); break;
+        case 'level': audio.play('fpJackpot', 1 + Math.min(g.level, 8) * 0.04); audio.play('fpMulti', 1.2); haptic('fpJackpot'); shower(50 + g.level * 6); vis.flash = 1; rend.retheme(); for (const b of g.bumpers) vis.bumper[b.id] = 1; break;
         case 'over': break;
       }
     };
 
     /* ----- boucle ----- */
+    let drawFailed = false;
     const stats = { upd: 0, draw: 0, n: 0 };
     (window as unknown as { __fpStats?: typeof stats }).__fpStats = stats;
     let raf = 0, last = 0, paused = false, ended = false, firstLaunch = false, alive = true, charging = false, chargeT = 0, accEnd = 0;
@@ -157,12 +170,13 @@ export function openFlipper(): Promise<void> {
       const t0 = performance.now();
       if (!paused) {
         if (charging && g.phase === 'ready') { chargeT += dt; vis.charge = chargeT < 0.2 ? 0 : Math.min(1, (chargeT - 0.2) / 0.8); } else if (g.phase !== 'ready') vis.charge = 0;
-        const fx = update(g, dt);
-        for (const f of fx) onFx(f);
+        let fx: Fx[] = [];
+        try { fx = update(g, dt); } catch (e) { console.error('flipper update', e); }
+        for (const f of fx) { try { onFx(f); } catch (e) { console.error('flipper fx', e); } }
         vis.t += dt;
         // éléments qui s'éteignent
         const dec = dt * 4.5;
-        for (const b of BUMPERS) if (vis.bumper[b.id]) vis.bumper[b.id] = Math.max(0, vis.bumper[b.id] - dec);
+        for (const b of g.bumpers) if (vis.bumper[b.id]) vis.bumper[b.id] = Math.max(0, vis.bumper[b.id] - dec);
         for (const s of ['l', 'r']) if (vis.sling[s]) vis.sling[s] = Math.max(0, vis.sling[s] - dt * 6);
         for (const id in vis.lit) vis.lit[id] = Math.max(0, vis.lit[id] - dt * 2.2);
         const target = g.combo >= 3 ? Math.min(1, g.combo / 12) : 0;
@@ -179,13 +193,13 @@ export function openFlipper(): Promise<void> {
         }
         for (const id of [...vis.trail.keys()]) if (!g.w.balls.some((b) => b.id === id)) vis.trail.delete(id);
         if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) banner.classList.remove('on'); }
-        paintHud(); paintScore(dt);
+        paintHud(); paintScore(dt); if (g.level !== lastLvl || vis.t % 0.25 < dt) paintLevel();
         if (g.phase === 'ready' && !firstLaunch && !hint.classList.contains('on') && g.ballNo === 1) hint.classList.add('on');
         if (g.phase === 'over' && !ended) { ended = true; accEnd = 0; }
         if (ended) { accEnd += dt; if (accEnd > 1.1 && !endShown) void showEnd(); }
       }
       const t1 = performance.now();
-      rend.draw(vis);
+      try { rend.draw(vis); } catch (e) { if (!drawFailed) { drawFailed = true; console.error('flipper draw', e); } }
       const t2 = performance.now();
       stats.upd += t1 - t0; stats.draw += t2 - t1; stats.n++;
     };
@@ -280,7 +294,7 @@ export function openFlipper(): Promise<void> {
       let payout: Payout;
       try {
         const host = (await import('../ui/rewards/host')).defaultHost();
-        payout = settle(fs, todayKey(fs.day), g.score, st, objs, (id) => host.ownsCloth(id));
+        payout = settle(fs, todayKey(fs.day), g.score, st, objs, (id) => host.ownsCloth(id), g.level);
         const { grantGift } = await import('../ui/rewards/grant');
         const rewards = [
           ...(payout.coins ? [{ type: 'coins' as const, qty: payout.coins }] : []),
@@ -304,7 +318,7 @@ export function openFlipper(): Promise<void> {
         h('h2', payout.record ? 'Nouveau record ♡' : 'Partie terminée'),
         big,
         h('p.fp-rec', `Record : ${fmt(fs.best)}`),
-        h('div.fp-stats', h('span', `Combo max ×${st.maxCombo}`), h('span', `Multiplicateur ×${st.maxMult}`), h('span', `${st.bumperHits} bumpers`)),
+        h('div.fp-stats', h('span', `Niveau ${Math.min(g.level, MAX_LEVEL)}`), h('span', `Combo max ×${st.maxCombo}`), h('span', `Multiplicateur ×${st.maxMult}`), h('span', `${st.bumperHits} bumpers`)),
         ...(items.length ? [h('div.fp-gain', ...items.map((t) => h('span', t)))] : []),
         ...(payout.lines.length ? [h('ul.fp-lines', ...payout.lines.map((l) => h('li', l)))] : []),
         h('button.btn.fp-go', { on: { click: tap(() => replay()) } }, 'Rejouer'),
@@ -324,7 +338,7 @@ export function openFlipper(): Promise<void> {
       g = newGame(seed);
       rend.setGame(g);
       vis.sparks.length = 0; vis.pops.length = 0; vis.trail.clear(); vis.glow = 0; vis.flash = 0;
-      shownScore = 0; score.textContent = '0'; lastBalls = -1; lastMult = 0; lastObj = '';
+      shownScore = 0; score.textContent = '0'; lastBalls = -1; lastMult = 0; lastObj = ''; lastLvl = -1;
       ended = false; endShown = false; paused = false; last = performance.now(); firstLaunch = true;
       banner.classList.remove('on');
     }

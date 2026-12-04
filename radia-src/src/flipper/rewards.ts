@@ -40,7 +40,7 @@ export const coinsForScore = (score: number): number => Math.min(60, Math.floor(
  * Calcule la récompense ET met à jour l'état (jour, plafonds, records, objectifs à vie). `today` = AAAA-MM-JJ de Paris, `ownsCloth` :
  * l'objet exclusif est-il déjà possédé ? Le résultat n'est versé qu'une fois par l'appelant.
  */
-export function settle(fs: FlipperState, today: string, score: number, stats: GameStats, objectives: string[], ownsCloth: (id: string) => boolean): Payout {
+export function settle(fs: FlipperState, today: string, score: number, stats: GameStats, objectives: string[], ownsCloth: (id: string) => boolean, level = 1): Payout {
   if (fs.day !== today) { fs.day = today; fs.paid = { coins: 0, energy: 0, diamonds: 0, games: 0 }; fs.dayDone = []; }
   const lines: string[] = [];
   let coins = 0, energy = 0, diamonds = 0, cloth: string | null = null;
@@ -85,6 +85,17 @@ export function settle(fs: FlipperState, today: string, score: number, stats: Ga
     lines.push('Récompenses du jour atteintes : reviens demain ♡');
   }
 
+  // niveaux réussis : première fois seulement (jamais répétable) ; 50 pièces (dans le plafond du jour), diamants aux niveaux 5, 8 et 12
+  for (let n = 1; n < level; n++) {
+    const id = `lvl${n}`;
+    if (fs.done.includes(id)) continue;
+    fs.done.push(id);
+    const c = Math.min(50, coinRoom());
+    if (c > 0) coins += c;
+    const d = n === 5 ? 5 : n === 8 ? 8 : n === 11 ? 12 : 0;
+    if (d > 0) diamonds += d;
+    lines.push(`Niveau ${n} réussi : +${c} pièces${d ? ` +${d} diamants` : ''} ♡`);
+  }
   // exploits à vie (diamants, une seule fois) : valables même après le plafond du jour — jamais répétables
   for (const m of SCORE_MILESTONES) {
     if (score >= m.score && !fs.done.includes(m.id)) {

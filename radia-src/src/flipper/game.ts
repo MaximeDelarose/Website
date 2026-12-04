@@ -3,7 +3,8 @@
  * multibille, billes perdues / sauvées, objectifs. La physique vient de physics.ts, la géométrie de board.ts ; l'affichage, le son et
  * les vibrations lisent les `Fx` renvoyés par `update` (aucun effet de bord ici).
  */
-import { DIAMONDS, LANES, MID_X, PLUNGER, STARS, newWorld } from './board';
+import { LEVELS, MAX_LEVEL, kickOf, levelDef } from './levels';
+import { DIAMONDS, BUMPERS, bumperCollider, LANES, MID_X, PLUNGER, STARS, newWorld } from './board';
 import { type Ball, type PhysEvent, type World, inLane, newBall, setFlipper, stepWorld } from './physics';
 
 export const BALLS_PER_GAME = 3;
@@ -30,6 +31,7 @@ export type Fx =
   | { t: 'drain'; saved: boolean; multi: boolean }
   | { t: 'nudge' }
   | { t: 'objective'; id: string; text: string }
+  | { t: 'level'; n: number; name: string }
   | { t: 'over' };
 
 export interface ObjectiveDef { id: string; text: string; done: (g: FlipperGame) => boolean }
@@ -78,6 +80,9 @@ export interface FlipperGame {
   saver: number;
   /** Une bille ne peut être sauvée qu'UNE fois (sinon une boucle sauve / relance à l'infini). */
   saveUsed: boolean;
+  level: number;
+  /** Bumpers du plateau (3 de base + ceux gagnés avec les niveaux). */
+  bumpers: { id: string; x: number; y: number; r: number }[];
   /** Relance automatique d'une bille sauvée. */
   autoLaunch: number;
   /** Chrono de la bille en cours (s). */
@@ -94,7 +99,7 @@ export function newGame(seed = 1): FlipperGame {
   const g: FlipperGame = {
     w, phase: 'ready', balls: BALLS_PER_GAME, ballNo: 1, score: 0, mult: 1, combo: 0, comboT: 0,
     stars: STARS.map(() => false), lanes: LANES.map(() => false), diamonds: DIAMONDS.map(() => false),
-    rampLit: false, rampT: 0, secretT: 0, multiball: false, saver: 0, saveUsed: false, autoLaunch: 0, ballTime: 0, time: 0,
+    rampLit: false, rampT: 0, secretT: 0, multiball: false, saver: 0, saveUsed: false, level: 1, bumpers: BUMPERS.map((b) => ({ ...b })), autoLaunch: 0, ballTime: 0, time: 0,
     stats: { bumperSet: new Set(), bumperHits: 0, maxCombo: 0, maxMult: 1, starsDone: 0, lanesDone: 0, ramps: 0, secrets: 0, multiballs: 0, saved: 0, diamondsDone: 0 },
     doneObj: [], fx: [],
   };
@@ -327,6 +332,7 @@ export function update(g: FlipperGame, dt: number): Fx[] {
     }
     if (g.phase === 'playing') guard(g);
     checkObjectives(g);
+    checkLevel(g);
   } else {
     // en attente de tir : la bille repose dans le couloir (physique figée)
     const b = g.w.balls[0];
@@ -363,3 +369,18 @@ function guard(g: FlipperGame): void {
 
 /** Récompense de fin de partie : voir rewards.ts. */
 export const gameSummary = (g: FlipperGame) => ({ score: g.score, stats: g.stats, objectives: [...g.doneObj] });
+
+/** Palier franchi : bille bonus, nouveaux bumpers plus vifs, nouvelle ambiance. */
+function checkLevel(g: FlipperGame): void {
+  while (g.level < MAX_LEVEL + 1 && g.score >= levelDef(g.level).goal && g.level <= MAX_LEVEL) {
+    g.level++;
+    const nd = g.level <= MAX_LEVEL ? levelDef(g.level) : null;
+    if (g.balls < 5) g.balls++;
+    g.saver = Math.max(g.saver, 6);
+    if (nd) for (const a of nd.add) { const id = `bx${g.bumpers.length}`; const b = { id, ...a }; g.bumpers.push(b); g.w.colliders.push(bumperCollider(b, kickOf(g.level))); }
+    for (const c of g.w.colliders) if (c.k === 'circ' && c.tag === 'bumper') c.kick = kickOf(g.level);
+    push(g, { t: 'level', n: g.level, name: nd ? nd.name : 'Au-delà ♡' });
+    push(g, { t: 'banner', text: `NIVEAU ${g.level} ♡`, sub: `Bille bonus !${nd ? ' · ' + nd.name : ''}`, tone: 'jackpot' });
+  }
+}
+void LEVELS;

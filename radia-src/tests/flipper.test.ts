@@ -240,6 +240,43 @@ describe('anti-blocage', () => {
   });
 });
 
+describe('niveaux', () => {
+  it('franchir le palier : niveau +1, bille bonus, nouveau bumper, rien n\'est perdu', () => {
+    const g = newGame(3);
+    launch(g, 0.9);
+    g.score = 20000;
+    const b0 = g.bumpers.length, balls0 = g.balls;
+    const fx = update(g, 1 / 60);
+    expect(g.level).toBe(2);
+    expect(g.balls).toBe(balls0 + 1);
+    expect(g.bumpers.length).toBe(b0 + 1);
+    expect(fx.some((f) => f.t === 'level')).toBe(true);
+    expect(g.w.colliders.filter((c) => c.tag === 'bumper').length).toBe(g.bumpers.length);
+  });
+  it('un énorme score passe plusieurs niveaux d\'un coup, plafonné à 5 billes', () => {
+    const g = newGame(3); launch(g, 0.9); g.score = 5_000_000; update(g, 1 / 60);
+    expect(g.level).toBe(13); expect(g.balls).toBeLessThanOrEqual(5);
+  });
+  it('récompense de niveau : une seule fois, dans le plafond du jour', () => {
+    const fs = defaultFlipper();
+    const a = settle(fs, '2026-12-05', 100, newGame(1).stats, [], () => false, 6);
+    expect(a.lines.filter((l) => l.startsWith('Niveau')).length).toBe(5);
+    expect(a.diamonds).toBe(5);
+    const b = settle(fs, '2026-12-06', 100, newGame(1).stats, [], () => false, 6);
+    expect(b.lines.filter((l) => l.startsWith('Niveau')).length).toBe(0);
+  });
+  it('les bumpers ajoutés ne créent pas de bille coincée (joueurs simulés, niveaux avancés)', () => {
+    let stuck = 0;
+    for (let i = 0; i < 40; i++) {
+      const g = newGame(900 + i); launch(g, 0.8); g.score = 400_000; update(g, 1 / 60);
+      let t = 0;
+      while (g.phase !== 'over' && t < 400) { if (g.phase === 'ready') launch(g, 0.9); g.saver = 0; update(g, 1 / 60); t += 1 / 60; if (g.score > 3_000_000) break; }
+      if (g.phase !== 'over' && g.score <= 3_000_000) stuck++;
+    }
+    expect(stuck).toBe(0);
+  });
+});
+
 describe('récompenses plafonnées', () => {
   const stats = (o: Partial<ReturnType<typeof newGame>['stats']> = {}) => ({ ...newGame(1).stats, ...o });
   const none = (): boolean => false;
