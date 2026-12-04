@@ -16,7 +16,8 @@ beforeEach(() => { save.data = defaultSave(); });
 describe('catalogue', () => {
   it('chaque identifiant a une fiche, un emplacement cohérent et un prix', () => {
     // 140 = 135 + 5 vernis à ongles optionnels (nude, rose pâle, rouge, bordeaux, french) ; 135 = 133 + 2 nouvelles robes (robe noire courte + collants, robe rose satinée)
-    expect(CLOTH_IDS.length).toBe(140);
+    // 154 = 140 + 14 vêtements de la collection d'hiver (pulls, robes, manteaux, écharpe, accessoires) et de la barrette exclusive du Flipper
+    expect(CLOTH_IDS.length).toBe(154);
     for (const id of CLOTH_IDS) {
       expect(CLOTHES[id].slot).toBe(CLOTH_SLOTS[id]);
       expect(CLOTHES[id].coins).toBeGreaterThanOrEqual(0);

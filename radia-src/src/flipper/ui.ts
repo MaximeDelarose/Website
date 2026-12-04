@@ -5,7 +5,7 @@
 import './flipper.css';
 import { h, tap } from '../ui/dom';
 import { ui } from '../ui/ui';
-import { audio, reducedFx, save } from '../core/app';
+import { audio, game, reducedFx, save } from '../core/app';
 import { haptic } from '../core/haptics';
 import { fmt } from '../core/wallet';
 import { parisKey, trustedNow } from '../season/clock';
@@ -32,6 +32,9 @@ function todayKey(day: string): string {
 export function openFlipper(): Promise<void> {
   return new Promise((resolve) => {
     const reduced = reducedFx();
+    // le décor Phaser de l'accueil est caché par l'écran de jeu : on le met en veille (gros gain de fluidité), réveillé à la sortie
+    let phaserSlept = false;
+    try { const lp = game().loop; if (lp.running) { lp.sleep(); phaserSlept = true; } } catch { /* ignoré */ }
     let seed = (Date.now() ^ 0x9e3779b9) | 0;
     let g: FlipperGame = newGame(seed);
     const vis: Visual = newVisual();
@@ -144,11 +147,14 @@ export function openFlipper(): Promise<void> {
     };
 
     /* ----- boucle ----- */
+    const stats = { upd: 0, draw: 0, n: 0 };
+    (window as unknown as { __fpStats?: typeof stats }).__fpStats = stats;
     let raf = 0, last = 0, paused = false, ended = false, firstLaunch = false, alive = true, charging = false, chargeT = 0, accEnd = 0;
     const loop = (ts: number): void => {
       if (!alive) return;
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts;
+      const t0 = performance.now();
       if (!paused) {
         if (charging && g.phase === 'ready') { chargeT += dt; vis.charge = chargeT < 0.2 ? 0 : Math.min(1, (chargeT - 0.2) / 0.8); } else if (g.phase !== 'ready') vis.charge = 0;
         const fx = update(g, dt);
@@ -178,7 +184,10 @@ export function openFlipper(): Promise<void> {
         if (g.phase === 'over' && !ended) { ended = true; accEnd = 0; }
         if (ended) { accEnd += dt; if (accEnd > 1.1 && !endShown) void showEnd(); }
       }
+      const t1 = performance.now();
       rend.draw(vis);
+      const t2 = performance.now();
+      stats.upd += t1 - t0; stats.draw += t2 - t1; stats.n++;
     };
 
     /* ----- commandes ----- */
@@ -323,6 +332,7 @@ export function openFlipper(): Promise<void> {
     function quit(): void {
       if (!alive) return;
       alive = false; cancelAnimationFrame(raf); ro.disconnect();
+      if (phaserSlept) { try { game().loop.wake(); } catch { /* ignoré */ } }
       document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onVis);
       window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKeyUp);
