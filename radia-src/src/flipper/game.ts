@@ -76,6 +76,8 @@ export interface FlipperGame {
   secretT: number;
   multiball: boolean;
   saver: number;
+  /** Une bille ne peut être sauvée qu'UNE fois (sinon une boucle sauve / relance à l'infini). */
+  saveUsed: boolean;
   /** Relance automatique d'une bille sauvée. */
   autoLaunch: number;
   /** Chrono de la bille en cours (s). */
@@ -92,7 +94,7 @@ export function newGame(seed = 1): FlipperGame {
   const g: FlipperGame = {
     w, phase: 'ready', balls: BALLS_PER_GAME, ballNo: 1, score: 0, mult: 1, combo: 0, comboT: 0,
     stars: STARS.map(() => false), lanes: LANES.map(() => false), diamonds: DIAMONDS.map(() => false),
-    rampLit: false, rampT: 0, secretT: 0, multiball: false, saver: 0, autoLaunch: 0, ballTime: 0, time: 0,
+    rampLit: false, rampT: 0, secretT: 0, multiball: false, saver: 0, saveUsed: false, autoLaunch: 0, ballTime: 0, time: 0,
     stats: { bumperSet: new Set(), bumperHits: 0, maxCombo: 0, maxMult: 1, starsDone: 0, lanesDone: 0, ramps: 0, secrets: 0, multiballs: 0, saved: 0, diamondsDone: 0 },
     doneObj: [], fx: [],
   };
@@ -162,7 +164,7 @@ export function launch(g: FlipperGame, power: number): boolean {
   b.vy = -(LAUNCH_MIN + (LAUNCH_MAX - LAUNCH_MIN) * p);
   b.vx = 0;
   g.phase = 'playing';
-  g.saver = g.balls === BALLS_PER_GAME || g.ballNo <= 1 ? SAVER_SECONDS : SAVER_SECONDS - 2;
+  g.saver = g.saveUsed ? 0 : g.ballNo <= 1 ? SAVER_SECONDS : SAVER_SECONDS - 2;
   push(g, { t: 'launch', power: p });
   return true;
 }
@@ -283,6 +285,7 @@ function lostBall(g: FlipperGame): void {
   if (g.saver > 0 && g.ballTime < 40) {
     // bille sauvée : elle revient dans le couloir et repart toute seule
     g.stats.saved++;
+    g.saveUsed = true;
     prepareBall(g);
     g.saver = 0;
     g.autoLaunch = 0.9;
@@ -296,6 +299,7 @@ function lostBall(g: FlipperGame): void {
   if (bonus > 0) { g.score += bonus; push(g, { t: 'banner', text: `Bonus +${bonus}`, tone: 'info' }); }
   g.balls--;
   g.ballNo++;
+  g.saveUsed = false;
   if (g.balls <= 0) { g.phase = 'over'; push(g, { t: 'over' }); return; }
   g.lanes = g.lanes.map(() => false);
   prepareBall(g);

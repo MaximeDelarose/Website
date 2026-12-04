@@ -214,6 +214,32 @@ describe('règles de la partie', () => {
   });
 });
 
+describe('anti-blocage', () => {
+  it('sans aucune action du joueur, chaque bille finit par être perdue (jamais coincée entre les batteurs ni dans un angle)', () => {
+    let stuck = 0;
+    for (let i = 0; i < 90; i++) {
+      const g = newGame(100 + i);
+      launch(g, 0.4 + (i % 10) * 0.06);
+      let t = 0;
+      while (g.phase !== 'over' && g.balls === BALLS_PER_GAME && t < 90) { g.saver = 0; update(g, 1 / 60); t += 1 / 60; if (g.phase === 'ready' && g.balls === BALLS_PER_GAME) launch(g, 0.9); }
+      if (g.balls === BALLS_PER_GAME && g.phase !== 'over') stuck++;
+    }
+    expect(stuck).toBe(0);
+  });
+  it('une bille n\'est sauvée qu\'une fois : pas de boucle infinie « sauvée → relancée »', () => {
+    const g = newGame(5);
+    launch(g, 1);
+    for (let k = 0; k < 2; k++) {
+      g.w.balls.forEach((b) => { b.y = g.w.drainY + 5; });
+      update(g, 1 / 60);
+      if (g.phase === 'ready') launch(g, 1);
+    }
+    // 1re perte : sauvée ; 2e perte (la bille relancée n'est plus protégée) : perdue pour de bon
+    expect(g.stats.saved).toBe(1);
+    expect(g.balls).toBe(BALLS_PER_GAME - 1);
+  });
+});
+
 describe('récompenses plafonnées', () => {
   const stats = (o: Partial<ReturnType<typeof newGame>['stats']> = {}) => ({ ...newGame(1).stats, ...o });
   const none = (): boolean => false;

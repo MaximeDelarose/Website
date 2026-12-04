@@ -81,10 +81,10 @@ export function buildSensors(): Sensor[] {
 }
 
 export function buildFlippers(): Flipper[] {
-  const REST = 0.49, UP = -0.56;
+  const REST = 0.55, UP = -0.52; // écart entre les bouts au repos ≈ 27 px (> 1,5 bille) : la bille ne reste jamais coincée entre les batteurs
   return [
-    { id: 'L', pivot: { x: 96, y: 566 }, len: 66, r0: 8, r1: 5.5, rest: REST, up: UP, angle: REST, omega: 0, held: false },
-    { id: 'R', pivot: { x: mirX(96), y: 566 }, len: 66, r0: 8, r1: 5.5, rest: Math.PI - REST, up: Math.PI - UP, angle: Math.PI - REST, omega: 0, held: false },
+    { id: 'L', pivot: { x: 96, y: 566 }, len: 60, r0: 8, r1: 5.5, rest: REST, up: UP, angle: REST, omega: 0, held: false },
+    { id: 'R', pivot: { x: mirX(96), y: 566 }, len: 60, r0: 8, r1: 5.5, rest: Math.PI - REST, up: Math.PI - UP, angle: Math.PI - REST, omega: 0, held: false },
   ];
 }
 
