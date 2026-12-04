@@ -20,7 +20,9 @@ export type Sfx =
   // Scène du feu d'artifice et collier légendaire (synthétisés, doux)
   | 'fwLaunch' | 'fwBurst' | 'fwCrackle' | 'crystal' | 'crystalSoft'
   // Ouverture de cadeaux et de coffres (src/ui/rewards)
-  | 'giftTension' | 'giftBurst' | 'giftEpic' | 'giftLove';
+  | 'giftTension' | 'giftBurst' | 'giftEpic' | 'giftLove'
+  // Flipper ♡
+  | 'fpBumper' | 'fpSling' | 'fpFlip' | 'fpTarget' | 'fpStar' | 'fpLaunch' | 'fpRamp' | 'fpCombo' | 'fpDrain' | 'fpMulti' | 'fpJackpot' | 'fpWall';
 
 /** Les morceaux s'enchaînent tour à tour (le niveau sonore de chacun est égalisé au chargement). */
 const TRACKS = [
@@ -396,6 +398,52 @@ export class AudioManager {
     this.lastPlayed.set(name, now);
     const p = pitch;
     switch (name) {
+      case 'fpBumper': // « pling » cristallin, plus aigu à mesure que le combo monte
+        this.tone(660 * p, 0.16, { type: 'triangle', slide: 1.5, vol: 0.26 });
+        this.tone(1320 * p, 0.12, { vol: 0.1, delay: 0.015 });
+        this.noiseBurst(0.03, { freq: 4200, vol: 0.07 });
+        break;
+      case 'fpSling':
+        this.tone(300, 0.09, { type: 'square', slide: 1.8, vol: 0.09 });
+        this.noiseBurst(0.05, { freq: 2600, vol: 0.1 });
+        break;
+      case 'fpFlip':
+        this.tone(150, 0.06, { type: 'square', slide: 0.6, vol: 0.1 });
+        this.noiseBurst(0.03, { freq: 900, vol: 0.08 });
+        break;
+      case 'fpWall':
+        this.tone(420 * p, 0.05, { type: 'sine', vol: 0.05 });
+        break;
+      case 'fpTarget':
+        this.tone(880 * p, 0.14, { type: 'triangle', vol: 0.2 });
+        this.tone(1175 * p, 0.18, { vol: 0.09, delay: 0.05 });
+        break;
+      case 'fpStar':
+        [784, 988, 1175].forEach((f, i) => this.tone(f * p, 0.22, { type: 'triangle', vol: 0.15, delay: i * 0.05 }));
+        break;
+      case 'fpLaunch':
+        this.tone(180 * p, 0.35, { type: 'sawtooth', slide: 4, vol: 0.12 });
+        this.noiseBurst(0.25, { freq: 1500, vol: 0.08, type: 'highpass' });
+        break;
+      case 'fpRamp':
+        [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.26, { type: 'triangle', vol: 0.16, delay: i * 0.06 }));
+        break;
+      case 'fpCombo': // la gamme monte avec le combo (p = 1 → 2)
+        this.tone(523 * p, 0.2, { type: 'triangle', vol: 0.18 });
+        this.tone(784 * p, 0.22, { vol: 0.1, delay: 0.04 });
+        this.tone(1047 * p, 0.26, { type: 'sine', vol: 0.07, delay: 0.09 });
+        this.noiseBurst(0.18, { freq: 7000, vol: 0.04, type: 'highpass', delay: 0.04 });
+        break;
+      case 'fpMulti':
+        [392, 523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.32, { type: 'triangle', vol: 0.15, delay: i * 0.07 }));
+        break;
+      case 'fpJackpot':
+        [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, 0.45, { type: 'triangle', vol: 0.17, delay: i * 0.07 }));
+        this.noiseBurst(0.5, { freq: 6500, q: 0.7, vol: 0.06, type: 'highpass', delay: 0.2 });
+        break;
+      case 'fpDrain':
+        this.tone(420, 0.5, { type: 'sine', slide: 0.4, vol: 0.14 });
+        break;
       case 'pop1':
         this.tone(520 * p, 0.12, { slide: 1.7, vol: 0.32 });
         this.noiseBurst(0.04, { freq: 3500, vol: 0.08 });

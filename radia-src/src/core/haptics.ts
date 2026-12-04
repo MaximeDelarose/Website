@@ -13,7 +13,9 @@ export type HapticKind =
   | 'select' | 'drop' | 'merge' | 'rare' | 'maxMerge' | 'combo' | 'reward' | 'chest' | 'error' | 'daily'
   | 'chessSelect' | 'chessMove' | 'chessCapture' | 'chessCheck' | 'chessMate'
   // Casino Royal et roue du jour
-  | 'bet' | 'rouletteStop' | 'reelStop' | 'cardDeal' | 'chipWin' | 'wheelWin';
+  | 'bet' | 'rouletteStop' | 'reelStop' | 'cardDeal' | 'chipWin' | 'wheelWin'
+  // Flipper ♡
+  | 'fpBump' | 'fpFlip' | 'fpBig' | 'fpJackpot';
 
 /** Durées en ms ([vibre, pause, vibre…]) pour navigator.vibrate ; la longueur = nombre de ticks iOS. */
 export const PATTERNS: Record<HapticKind, number[]> = {
@@ -21,6 +23,7 @@ export const PATTERNS: Record<HapticKind, number[]> = {
   reward: [14, 40, 14], chest: [16, 50, 16, 50, 24], error: [22], daily: [14, 40, 14, 40, 20],
   chessSelect: [6], chessMove: [10], chessCapture: [18], chessCheck: [14, 40, 14], chessMate: [20, 60, 26],
   bet: [7], rouletteStop: [16, 50, 10], reelStop: [11], cardDeal: [6], chipWin: [12, 40, 12, 40, 18], wheelWin: [14, 40, 14, 40, 22],
+  fpBump: [6], fpFlip: [5], fpBig: [12, 30, 14], fpJackpot: [16, 40, 16, 40, 26],
 };
 
 const MIN_GAP_MS = 45;

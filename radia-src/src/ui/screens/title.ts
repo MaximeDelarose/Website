@@ -196,6 +196,8 @@ export function showTitle(): void {
   if (!chessUnlocked()) chessBtn.classList.add('locked');
   const trophy = btn('', '.secondary.trophy', () => void go(achievements), 340, icon('trophy', 22));
   trophy.setAttribute('aria-label', 'Succès'); trophy.title = 'Succès';
+  // Flipper ♡ : mini-jeu d'arcade (plateau de flipper romantique)
+  menu.append(btn('FLIPPER ♡', '.secondary.flipper', () => void go(async () => { await (await import('../../flipper/ui')).openFlipper(); showTitle(); }), 240, icon('star', 20)));
   menu.append(h('div.row', chessBtn, btn('SOUVENIRS', '.secondary', () => void go(() => openAlbum('memories').then(showTitle)), 300, icon('album', 20)), trophy));
   if (lab.free) menu.append(btn('MES CHAPITRES', '.secondary', () => void go(() => openMap()), 380, icon('heart', 20)));
 
@@ -348,6 +350,8 @@ export function openMap(): void {
     body.append(h('div.map-chapter', h('header', h('b', `${ch.n}. ${ch.title}`), h('small', ch.subtitle)), grid));
   }
   // mini-jeux terminés : rejouables
+  body.append(h('div.map-chapter', h('header', h('b', 'Mini-jeux d\'arcade')),
+    h('div.col', (() => { const b = h('button.btn.secondary.wide', 'Flipper ♡'); b.addEventListener('click', tap(async () => { ui.closeScreen(); await (await import('../../flipper/ui')).openFlipper(); openMap(); })); return b; })())));
   const done = (['puzzle', 'billard', 'chemin'] as const).filter((id) => save.data.minigames[id]?.done);
   if (done.length) {
     const names = { puzzle: 'Les souvenirs mélangés', billard: 'Le billard des cœurs', chemin: 'Le chemin des deux cœurs' };
