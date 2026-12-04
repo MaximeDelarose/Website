@@ -1,0 +1,34 @@
+/* Calendrier de l'Avent */
+.advent-screen { background: radial-gradient(130% 80% at 50% 0%, #7b64b0 0%, #4a3a78 50%, #2f2653 100%); color: #fff; overflow: hidden; }
+.advent-screen::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .55; background-image: radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 52%), radial-gradient(1.6px 1.6px at 78% 12%, #fff 50%, transparent 52%), radial-gradient(2.4px 2.4px at 40% 34%, #fff8d8 50%, transparent 52%), radial-gradient(1.8px 1.8px at 88% 46%, #fff 50%, transparent 52%), radial-gradient(1.6px 1.6px at 22% 62%, #fff 50%, transparent 52%), radial-gradient(2px 2px at 64% 74%, #fff 50%, transparent 52%), radial-gradient(1.6px 1.6px at 8% 88%, #fff 50%, transparent 52%), radial-gradient(2px 2px at 92% 90%, #fff8d8 50%, transparent 52%); animation: advTw 4s ease-in-out infinite alternate; }
+@keyframes advTw { from { opacity: .35; } to { opacity: .7; } }
+.advent-screen .screen-head h2 { color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); font-size: 22px; }
+.adv-body { position: relative; padding-bottom: calc(var(--sab) + 18px); }
+.adv-intro { text-align: center; margin: 4px 0 2px; font-family: var(--font-script); font-size: 22px; color: #ffe9f2; }
+.adv-status { text-align: center; margin: 0 0 12px; font-size: 14.5px; color: #f3e6ff; min-height: 20px; }
+.adv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 420px; margin: 0 auto; }
+.adv-box { position: relative; aspect-ratio: 1 / 1.08; border-radius: 18px; border: 0; padding: 4px 2px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; color: #fff; font: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .20), rgba(255, 255, 255, .08)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 0 rgba(20, 10, 50, .35); animation: advIn .45s var(--ease-pop) backwards; animation-delay: calc(var(--i) * 22ms); }
+@keyframes advIn { from { opacity: 0; transform: translateY(12px) scale(.9); } }
+.adv-gift { width: 62%; display: block; }
+.adv-gift svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 2px 2px rgba(20, 10, 50, .35)); }
+.adv-n { position: absolute; top: 5px; left: 8px; font-size: 13px; color: #fff; text-shadow: 0 1px 2px rgba(20, 10, 50, .6); }
+.adv-r { font-size: 11px; line-height: 1.1; margin-top: 1px; color: #f3e6ff; white-space: nowrap; }
+.adv-box.locked .adv-gift { opacity: .45; filter: grayscale(.5); }
+.adv-box.locked { background: rgba(255, 255, 255, .07); }
+.adv-box.available { background: linear-gradient(180deg, rgba(255, 233, 170, .55), rgba(255, 160, 200, .35)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 0 0 2px rgba(255, 233, 170, .9), 0 0 18px rgba(255, 213, 120, .65), 0 3px 0 rgba(20, 10, 50, .35); }
+.adv-box.available .adv-gift { animation: advBob 1.8s ease-in-out infinite; }
+.adv-box.available .adv-r { color: #fff; font-weight: 700; }
+@keyframes advBob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-3px) rotate(3deg); } }
+.adv-box.opened { background: linear-gradient(180deg, rgba(190, 240, 210, .35), rgba(190, 240, 210, .14)); }
+.adv-box.opened .adv-gift { opacity: .55; }
+.adv-tick { position: absolute; top: 4px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: #7bd4a0; color: #fff; font-size: 13px; line-height: 20px; text-align: center; font-weight: 700; box-shadow: 0 1px 3px rgba(20, 10, 50, .4); }
+.advent-screen.calm .adv-box.available .adv-gift, html.reduced-motion .adv-box.available .adv-gift, html.reduced-motion .advent-screen::before { animation: none; }
+html.reduced-motion .adv-box { animation: none; }
+/* bouton de l'accueil */
+.adv-fab { position: absolute; top: 2px; right: 2px; z-index: 3; width: 54px; height: 58px; border: 0; padding: 0; background: transparent; -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer; }
+.adv-fab .adv-fab-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 18px; background: linear-gradient(180deg, #fff 0%, #ffe3ee 100%); box-shadow: 0 3px 0 #e9a7c3, 0 6px 12px rgba(81, 68, 109, .3); color: #5a3a5a; font-size: 10px; font-weight: 700; letter-spacing: .3px; }
+.adv-fab svg { width: 30px; height: 30px; display: block; }
+.adv-fab .adv-dot { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #ff4d86; color: #fff; font-size: 12px; line-height: 20px; text-align: center; border: 2px solid #fff; animation: advPulse 1.6s ease-in-out infinite; }
+@keyframes advPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+html.reduced-motion .adv-fab .adv-dot { animation: none; }

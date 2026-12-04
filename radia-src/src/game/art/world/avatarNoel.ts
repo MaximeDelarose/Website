@@ -187,6 +187,26 @@ function beanie(ctx: C): void {
   });
 }
 
+function starClip(ctx: C): void {
+  inHead(ctx, () => {
+    ctx.save();
+    ctx.translate(58, -92);
+    ctx.rotate(0.25);
+    ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,214,120,0.28)'; ctx.fill();
+    // étoile dorée
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5; const r = i % 2 ? 9 : 19; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    ctx.closePath();
+    fs(ctx, lg(ctx, -18, -18, 18, 18, '#FFF6C8', '#FFD25A', '#D9A02C'), 2.4, '#6A4418');
+    // petit cœur rose au centre
+    ctx.beginPath(); ctx.moveTo(0, 7); ctx.bezierCurveTo(-11, -1, -5, -9, 0, -3); ctx.bezierCurveTo(5, -9, 11, -1, 0, 7); ctx.closePath();
+    fs(ctx, '#FF75A8', 1.4, '#6A1A3A');
+    dot(ctx, -9, -10, 2, '#FFFFFF');
+    ctx.restore();
+    ctx.save(); ctx.translate(86, -66); dot(ctx, 0, 0, 4.4, '#FFD25A', '#6A4418', 1.2); ctx.restore();
+  });
+}
+
 function snowEarrings(ctx: C): void {
   inHead(ctx, () => {
     for (const s of [-1, 1]) {
@@ -219,6 +239,7 @@ export function installNoel(): void {
   set(JACKETS, 'jk-noel-camel', { draw: (c) => coat(c, { col: '#C9A27A', c0: '#E3C39F', c1: '#9C7650', fur: false, belt: '#8A5B3A' }), sleeve: { len: 1, wid: 33, c0: '#D8B590', c1: '#9C7650', cuff: '#8A5B3A' } });
 
   EXTRA.neck['ac-noel-scarf'] = scarfNoel;
+  EXTRA.face['hd-flipper-star'] = starClip;
   EXTRA.face['hd-noel-santa'] = santa;
   EXTRA.face['hd-noel-antlers'] = antlers;
   EXTRA.face['hd-noel-beanie'] = beanie;

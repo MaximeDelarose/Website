@@ -9,6 +9,8 @@ import { save, audio, reducedFx } from '../../core/app';
 import { seasonActive } from '../../season';
 import { mountXmasFx, type XmasFx } from '../../season/fx';
 import { xmasTree, xmasGifts } from '../../season/decor';
+import { adventBadge, adventVisible, openAdvent } from './advent';
+import { syncServerTime } from '../../season/clock';
 import { checkAchievements, bark, setBarkSink, stat } from '../../core/progress';
 import { drawAugusteFull } from '../../game/art/characters';
 import { drawRadiaNow, lookKey, augusteCutout, warmAuguste } from '../../game/art/world/radiaNow';
@@ -215,6 +217,9 @@ export function showTitle(): void {
     h('div.title-art', art.el, ...(xmasOn ? [xmasTree(), xmasGifts()] : [])),
     menu);
   if (xmasOn) scr.classList.add('xmas');
+  // calendrier de l'Avent : petite icône cadeau (du 1er décembre au 6 janvier, même si l'ambiance de saison est coupée)
+  const advBtn = adventVisible() ? adventButton(scr) : null;
+  if (advBtn) scr.querySelector('.title-art')?.append(advBtn);
   ui.showScreen(scr);
   let xmasFx: XmasFx | null = null;
   if (xmasOn) xmasFx = mountXmasFx(scr, scr.querySelector('.title-art') as HTMLElement, { reduced: reducedFx() });
@@ -240,6 +245,18 @@ export function showTitle(): void {
     setBarkSink(null);
     await fn();
   }
+}
+
+const htmlNode = (markup: string): HTMLElement => { const e = document.createElement('span'); e.innerHTML = markup; e.style.display = 'contents'; return e; };
+function adventButton(scr: HTMLElement): HTMLElement {
+  const dot = h('span.adv-dot');
+  const b = h('button.adv-fab', { 'aria-label': 'Calendrier de l\'Avent' }, h('span.adv-fab-in', htmlNode('<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#5A3A5A" stroke-width="2.4" stroke-linejoin="round"><rect x="6" y="20" width="36" height="22" rx="4" fill="#FFB3CB"/><rect x="21" y="20" width="6" height="22" fill="#FFF1B0"/><rect x="4" y="14" width="40" height="9" rx="3" fill="#FFB3CB"/><rect x="21" y="14" width="6" height="9" fill="#FFF1B0"/><path d="M24 14 C 14 2, 8 14, 24 14 C 40 14, 34 2, 24 14 Z" fill="#FFD479"/></g></svg>'), h('span', 'Avent')), dot);
+  const paint = (): void => { const n = adventBadge(); dot.textContent = String(n); dot.style.display = n > 0 ? '' : 'none'; };
+  paint();
+  // l'heure de confiance est vérifiée en arrière-plan : la pastille se met à jour ensuite
+  void syncServerTime().then(() => { if (scr.isConnected) paint(); });
+  b.addEventListener('click', tap(() => { audio.unlock(); void openAdvent().then(() => { if (scr.isConnected) paint(); }); }));
+  return b;
 }
 
 /** Annonce élégante, une seule fois : « L'aventure continue ♡ ». Rien n'est réinitialisé. */

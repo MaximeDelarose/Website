@@ -114,6 +114,8 @@ export const CLOTH_SLOTS = {
   'top-noel-sweater': 'top', 'top-noel-cream': 'top',
   'dr-noel-pull': 'dress', 'dr-noel-velvet': 'dress', 'dr-noel-evening': 'dress', 'dr-noel-snow': 'dress',
   'jk-noel-coat': 'jacket', 'jk-noel-camel': 'jacket',
+  // récompense exclusive du Flipper ♡ (record de 250 000)
+  'hd-flipper-star': 'acc',
   'hd-noel-santa': 'acc', 'hd-noel-antlers': 'acc', 'hd-noel-beanie': 'acc', 'ac-noel-scarf': 'acc', 'ea-noel-snow': 'acc',
 } as const;
 export type ClothId = keyof typeof CLOTH_SLOTS;

@@ -181,6 +181,7 @@ export const CLOTHES: Record<ClothId, ClothDef> = {
   'dr-noel-snow': C('dr-noel-snow', 'Robe reine des neiges', ['romantic', 'royal'], 420, { fabric: 6, diamonds: 30, gift: true }),
   'jk-noel-coat': C('jk-noel-coat', 'Manteau rouge à col de fourrure', ['chic', 'romantic'], 330, { fabric: 4 }),
   'jk-noel-camel': C('jk-noel-camel', 'Manteau camel ceinturé', ['chic'], 300, { fabric: 4 }),
+  'hd-flipper-star': C('hd-flipper-star', 'Barrette étoilée du Flipper', ['romantic', 'stage'], 200, { gift: true }),
   'hd-noel-santa': C('hd-noel-santa', 'Bonnet du Père Noël', ['casual', 'romantic'], 70),
   'hd-noel-antlers': C('hd-noel-antlers', 'Serre-tête de renne', ['casual', 'romantic'], 90, { gift: true }),
   'hd-noel-beanie': C('hd-noel-beanie', 'Bonnet rayé à pompon', ['casual'], 90),
