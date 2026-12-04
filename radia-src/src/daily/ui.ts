@@ -119,6 +119,9 @@ export function openDaily(_opts: { auto?: boolean } = {}): Promise<void> {
           subtitle: big ? `Série terminée ! Prochain thème : ${themeOf(got.ticket.cycle + 1).name} ♡` : `${theme.name} · ${def.name}`,
           rewards: toRewards(got.parts), day: { n: got.ticket.day + 1, of: DAYS },
         };
+        // bouclier anti double-toucher : la fenêtre s'efface, un second toucher ne doit rien déclencher derrière (Casino, boutons de l'accueil…)
+        const shield = h('div', { style: 'position:absolute;inset:0;z-index:2147483000;background:transparent' });
+        ui.root.append(shield); window.setTimeout(() => shield.remove(), 800);
         card.classList.add('claiming');
         back.style.visibility = 'hidden'; // la fenêtre du calendrier s'efface pendant la mise en scène
         try { await openGift(spec, { actions }); } finally { back.style.visibility = ''; card.classList.remove('claiming'); }

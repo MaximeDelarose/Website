@@ -110,3 +110,8 @@ Vêtements, décoration de Mon Monde, PIMBÊCHE (13 améliorations), améliorati
 ## Plateau plein
 - Conseil discret « Ton plateau commence à être plein ♡ » à 80 % d'occupation (`FULL_HINT_RATIO`), au plus toutes les 3 min, jamais pendant une fusion.
 - « Vendre » (barre de l'objet sélectionné) : confirmation, prix bas (niveau ÷ 2 pièces), générateurs et objets spéciaux jamais vendables, avertissement pour les objets précieux ou utiles à une commande. Le sac (glisser l'objet dessus) reste la solution sans perte.
+
+
+## Noël et Flipper ♡
+- Avent : ≈ 2 350 pièces + 160 diamants + 30 énergie par an (24 cases, voir docs/NOEL.md).
+- Flipper : plafonds quotidiens 400 pièces / 6 énergie, diamants uniquement par exploits à vie (voir docs/FLIPPER.md).
