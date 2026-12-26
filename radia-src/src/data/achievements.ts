@@ -51,6 +51,11 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'w_chocolates', name: 'Chocolatière', desc: 'Découvrir les 8 chocolats.', icon: 'gift', check: (s) => s.world.choc.collection.length >= 8 },
   { id: 'w_career', name: 'Sous les projecteurs', desc: 'Atteindre le palier 5 d\'une carrière.', icon: 'star', check: (s) => Object.values(s.world.careers.progress).some((p) => p.level >= 5) },
   { id: 'w_fans', name: 'Mille admirateurs', desc: 'Atteindre 1 000 fans.', icon: 'trophy', check: (s) => s.world.fans >= 1000 },
+  // ---- Flipper ♡
+  { id: 'fp_first', name: 'Première bille', desc: 'Terminer une partie de Flipper ♡.', icon: 'star', check: (s) => (s.fun?.flipper?.games ?? 0) >= 1 },
+  { id: 'fp_combo', name: 'Cœur en feu', desc: 'Réussir un combo ×10 au Flipper.', icon: 'bolt', check: (s) => (s.fun?.flipper?.bestCombo ?? 0) >= 10 },
+  { id: 'fp_100k', name: 'Reine du flipper', desc: 'Atteindre 100 000 points au Flipper.', icon: 'trophy', check: (s) => (s.fun?.flipper?.best ?? 0) >= 100_000 },
+  { id: 'fp_all', name: 'Toutes les surprises', desc: 'Réussir les 7 objectifs du Flipper.', icon: 'heart', check: (s) => ['bumpers3', 'combo5', 'stars', 'mult', 'ramp', 'multiball', 'secret'].every((id) => s.fun?.flipper?.done?.includes(id)) },
   // ---- invitations surprises
   { id: 'ev_first', name: 'Première invitation', desc: 'Terminer ta première sortie surprise.', icon: 'mail', check: (s) => Object.keys(s.events.done).length >= 1 },
   { id: 'ev_know', name: 'Tu me connais par cœur', desc: 'Deviner les trois plats d\'Auguste au restaurant.', icon: 'heart', check: (s) => (s.events.counters['restaurant.perfect'] ?? 0) >= 1 },

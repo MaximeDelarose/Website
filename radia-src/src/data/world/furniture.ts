@@ -28,7 +28,9 @@ export const SHOP_NAMES: Record<ShopCat, string> = {
 export type HostKind = 'table' | 'seat' | 'shelf' | 'bed';
 export interface Variant { id: string; name: string }
 
-const EXTRA_IDS = ['cushion', 'wall-shelf', 'mirror-wall', 'wall-clock', 'garland', 'pendant', 'sheer-curtain', 'roman-blind', 'valance', 'dresser', 'rug-heart'] as const;
+const EXTRA_IDS = ['cushion', 'wall-shelf', 'mirror-wall', 'wall-clock', 'garland', 'pendant', 'sheer-curtain', 'roman-blind', 'valance', 'dresser', 'rug-heart',
+  // collection d'hiver (Noël)
+  'xmas-tree', 'xmas-fireplace', 'gift-pile', 'xmas-lights', 'xmas-wreath', 'snow-globe', 'rug-noel'] as const;
 /** Objets ajoutés par la refonte de la décoration (la liste historique de ids.ts reste intacte). */
 export type ExtraFurnitureId = (typeof EXTRA_IDS)[number];
 export const EXTRA_FURNITURE_IDS: readonly ExtraFurnitureId[] = EXTRA_IDS;
@@ -126,6 +128,14 @@ BASE.push(
   D('valance', 'Cantonnière', 'deco', 130, 1, 1, INDOOR, 'rose'),
   D('dresser', 'Commode', 'rangement', 220, 2, 1, [...LIVING, 'bedroom', 'dressing', 'kid2', 'kid3'], 'cream'),
   D('rug-heart', 'Tapis cœur', 'deco', 150, 2, 2, INDOOR, 'rose'),
+  // --- collection d'hiver (Noël) : décors de fête, utilisables toute l'année
+  D('xmas-tree', 'Sapin illuminé', 'deco', 260, 2, 3, ['salon', 'familySalon', 'reception', 'bedroom', 'kid1', 'kid2', 'kid3'], 'white', false),
+  D('xmas-fireplace', 'Cheminée de Noël', 'deco', 420, 2, 2, LIVING, 'cream', true),
+  D('gift-pile', 'Pile de cadeaux', 'deco', 90, 1, 1, INDOOR, 'rose', false),
+  D('xmas-lights', 'Guirlande de Noël', 'eclairage', 110, 3, 1, INDOOR, 'gold', false),
+  D('xmas-wreath', 'Couronne de Noël', 'deco', 80, 1, 1, INDOOR, 'rose', false),
+  D('snow-globe', 'Boule à neige', 'deco', 70, 1, 1, INDOOR, 'lavender', false),
+  D('rug-noel', 'Tapis flocon', 'deco', 150, 3, 2, INDOOR, 'cream'),
 );
 
 /** Spécification de placement de chaque objet (le reste prend les valeurs par défaut : sol, pas de rotation). */
@@ -179,6 +189,13 @@ const SPEC: Record<AnyFurnitureId, Spec> = {
   'roman-blind': { shop: 'rideaux', place: 'window', orient: 'none', layer: 'blind' },
   valance: { shop: 'rideaux', place: 'window', orient: 'none', layer: 'valance' },
   dresser: { shop: 'rangements', orient: 'full', host: { lift: 0.75, kind: 'shelf' } },
+  'xmas-tree': { shop: 'plantes', orient: 'none' },
+  'xmas-fireplace': { shop: 'divers', orient: 'mirror', host: { lift: 1.0, kind: 'shelf' } },
+  'gift-pile': { shop: 'divers', place: 'surface', also: ['floor'], onKinds: ['table', 'shelf'] },
+  'xmas-lights': { shop: 'luminaires', place: 'ceiling', orient: 'none', dims: { w: 3, h: 0.9 } },
+  'xmas-wreath': { shop: 'murales', place: 'wall', orient: 'none', dims: { w: 1, h: 1 } },
+  'snow-globe': { shop: 'divers', place: 'surface', also: ['floor'], onKinds: ['table', 'shelf'] },
+  'rug-noel': { shop: 'tapis', place: 'rug', orient: 'turn' },
 };
 
 const LIST: FurnitureDef[] = BASE.map((b) => {

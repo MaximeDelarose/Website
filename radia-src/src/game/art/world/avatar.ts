@@ -2049,5 +2049,7 @@ export { currentLook } from '../../world/look';
 // ---- modules d'ajouts (enregistrent leurs dessins dans les tables ci-dessus)
 import { installClothes } from './avatarClothes';
 import { installStyle } from './avatarStyle';
+import { installNoel } from './avatarNoel';
 installClothes();
 installStyle();
+installNoel();

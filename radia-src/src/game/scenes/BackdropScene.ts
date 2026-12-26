@@ -13,6 +13,7 @@ type Particle = 'petal' | 'rain' | 'star' | 'heart' | 'gold' | 'bokeh';
 
 const PARTICLES: Record<Theme, Particle[]> = {
   title: ['petal', 'star'],
+  noel: ['star'],
   garden: ['petal'],
   paris: ['rain', 'bokeh'],
   souvenirs: ['heart', 'petal'],

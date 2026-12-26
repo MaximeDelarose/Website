@@ -5,7 +5,12 @@ import { attachResourceInfo } from '../components/resourceInfo';
 import { h, tap } from '../dom';
 import { ui } from '../ui';
 import { icon } from '../icons';
-import { save, audio } from '../../core/app';
+import { save, audio, reducedFx } from '../../core/app';
+import { seasonActive } from '../../season';
+import { mountXmasFx, type XmasFx } from '../../season/fx';
+import { xmasTree, xmasGifts } from '../../season/decor';
+import { adventBadge, adventVisible, openAdvent } from './advent';
+import { syncServerTime } from '../../season/clock';
 import { checkAchievements, bark, setBarkSink, stat } from '../../core/progress';
 import { drawAugusteFull } from '../../game/art/characters';
 import { drawRadiaNow, lookKey, augusteCutout, warmAuguste } from '../../game/art/world/radiaNow';
@@ -133,7 +138,8 @@ function titleArt(): { el: HTMLCanvasElement; stop: () => void } {
 }
 
 export function showTitle(): void {
-  setBackdrop('title');
+  const xmasOn = seasonActive(save.data.settings.seasonalFx);
+  setBackdrop(xmasOn ? 'noel' : 'title');
   setDim(0);
   const art = titleArt();
   const btn = (label: string, cls: string, fn: () => void, delay: number, extra?: Node) => {
@@ -190,6 +196,8 @@ export function showTitle(): void {
   if (!chessUnlocked()) chessBtn.classList.add('locked');
   const trophy = btn('', '.secondary.trophy', () => void go(achievements), 340, icon('trophy', 22));
   trophy.setAttribute('aria-label', 'Succès'); trophy.title = 'Succès';
+  // Flipper ♡ : mini-jeu d'arcade (plateau de flipper romantique)
+  menu.append(btn('FLIPPER ♡', '.secondary.flipper', () => void go(async () => { await (await import('../../flipper/ui')).openFlipper(); showTitle(); }), 240, icon('star', 20)));
   menu.append(h('div.row', chessBtn, btn('SOUVENIRS', '.secondary', () => void go(() => openAlbum('memories').then(showTitle)), 300, icon('album', 20)), trophy));
   if (lab.free) menu.append(btn('MES CHAPITRES', '.secondary', () => void go(() => openMap()), 380, icon('heart', 20)));
 
@@ -208,9 +216,15 @@ export function showTitle(): void {
   const scr = h('div.title-screen',
     topBar,
     h('div', h('div.title-logo', 'RADIA ', h('span.heart', '♡')), h('div.title-sub', 'Un petit monde, rien que pour toi.')),
-    h('div.title-art', art.el),
+    h('div.title-art', art.el, ...(xmasOn ? [xmasTree(), xmasGifts()] : [])),
     menu);
+  if (xmasOn) scr.classList.add('xmas');
+  // calendrier de l'Avent : petite icône cadeau (du 1er décembre au 6 janvier, même si l'ambiance de saison est coupée)
+  const advBtn = adventVisible() ? adventButton(scr) : null;
+  if (advBtn) scr.querySelector('.title-art')?.append(advBtn);
   ui.showScreen(scr);
+  let xmasFx: XmasFx | null = null;
+  if (xmasOn) xmasFx = mountXmasFx(scr, scr.querySelector('.title-art') as HTMLElement, { reduced: reducedFx() });
   setBarkSink((text) => ui.bubble(text, window.innerWidth * 0.5, window.innerHeight * 0.45, 3000));
   if (shouldAnnounceFree(save.data)) {
     // jamais par-dessus une autre fenêtre (Nouveautés, cadeau du jour…) : on attend qu'elle soit fermée
@@ -229,9 +243,22 @@ export function showTitle(): void {
     audio.playMusic();
     art.stop();
     offEco();
+    xmasFx?.dispose();
     setBarkSink(null);
     await fn();
   }
+}
+
+const htmlNode = (markup: string): HTMLElement => { const e = document.createElement('span'); e.innerHTML = markup; e.style.display = 'contents'; return e; };
+function adventButton(scr: HTMLElement): HTMLElement {
+  const dot = h('span.adv-dot');
+  const b = h('button.adv-fab', { 'aria-label': 'Calendrier de l\'Avent' }, h('span.adv-fab-in', htmlNode('<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#5A3A5A" stroke-width="2.4" stroke-linejoin="round"><rect x="6" y="20" width="36" height="22" rx="4" fill="#FFB3CB"/><rect x="21" y="20" width="6" height="22" fill="#FFF1B0"/><rect x="4" y="14" width="40" height="9" rx="3" fill="#FFB3CB"/><rect x="21" y="14" width="6" height="9" fill="#FFF1B0"/><path d="M24 14 C 14 2, 8 14, 24 14 C 40 14, 34 2, 24 14 Z" fill="#FFD479"/></g></svg>'), h('span', 'Avent')), dot);
+  const paint = (): void => { const n = adventBadge(); dot.textContent = String(n); dot.style.display = n > 0 ? '' : 'none'; };
+  paint();
+  // l'heure de confiance est vérifiée en arrière-plan : la pastille se met à jour ensuite
+  void syncServerTime().then(() => { if (scr.isConnected) paint(); });
+  b.addEventListener('click', tap(() => { audio.unlock(); void openAdvent().then(() => { if (scr.isConnected) paint(); }); }));
+  return b;
 }
 
 /** Annonce élégante, une seule fois : « L'aventure continue ♡ ». Rien n'est réinitialisé. */
@@ -323,6 +350,8 @@ export function openMap(): void {
     body.append(h('div.map-chapter', h('header', h('b', `${ch.n}. ${ch.title}`), h('small', ch.subtitle)), grid));
   }
   // mini-jeux terminés : rejouables
+  body.append(h('div.map-chapter', h('header', h('b', 'Mini-jeux d\'arcade')),
+    h('div.col', (() => { const b = h('button.btn.secondary.wide', 'Flipper ♡'); b.addEventListener('click', tap(async () => { ui.closeScreen(); await (await import('../../flipper/ui')).openFlipper(); openMap(); })); return b; })())));
   const done = (['puzzle', 'billard', 'chemin'] as const).filter((id) => save.data.minigames[id]?.done);
   if (done.length) {
     const names = { puzzle: 'Les souvenirs mélangés', billard: 'Le billard des cœurs', chemin: 'Le chemin des deux cœurs' };

@@ -109,6 +109,7 @@ export function openSettings(): Promise<void> {
       h('div.setting-row', h('label', 'Volume effets'), slider(s.sfx, (v) => { s.sfx = v; commit(); audio.play('pop2'); })),
       h('div.setting-row', h('label', 'Effets visuels', h('small', 'Réduits : moins de particules, plus économe')), seg([['full', 'Complets'], ['reduced', 'Réduits']], s.effects, (v) => { s.effects = v; setLowFx(v === 'reduced'); commit(); })),
       h('div.setting-row', h('label', 'Retours haptiques', h('small', hapticMaybeSupported() ? 'Petites vibrations, si ton téléphone les accepte' : 'Non disponibles ici : le son et l\'image restent')), toggle(s.haptics !== false, (v) => { s.haptics = v; commit(); if (v) haptic('merge'); })),
+      h('div.setting-row', h('label', 'Ambiance de saison', h('small', 'Neige et décors de Noël (du 1er déc. au 6 janv.) : tes cadeaux restent')), toggle(s.seasonalFx, (v) => { s.seasonalFx = v; commit(); })),
       h('div.setting-row', h('label', 'Animations réduites'), toggle(s.reducedMotion, (v) => { s.reducedMotion = v; commit(); })),
       h('div.setting-row', h('label', 'Vitesse du texte'), seg([['normal', 'Normale'], ['fast', 'Rapide'], ['instant', 'Immédiate']], s.textSpeed, (v) => { s.textSpeed = v; commit(); })),
       h('div.setting-row', h('label', 'Version', h('small', versionLabel())), checkBtn),
