@@ -273,7 +273,11 @@
 
     // Toutes les cartes de la page, qu'elles viennent de data.js ou du HTML (jeux web)
     var items = [];
+    // jeux web réservés aux admins (js/admin-gate.js) : leurs cartes ne comptent pas pour les autres
+    var isAdmin = document.documentElement.classList.contains("is-admin");
+    if (!isAdmin) CATS = CATS.filter(function (c) { return c[0] !== "web"; });
     $$("[data-filter-grid]").forEach(function (grid) {
+      if (!isAdmin && grid.closest("[data-admin-only]")) return;
       $$(".card", grid).forEach(function (el) {
         var tags = $$(".tags li", el).map(function (li) { return li.textContent.trim(); }).filter(Boolean);
         items.push({

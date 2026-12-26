@@ -111,6 +111,14 @@ Presque tout se règle dans **`js/data.js`** :
 
 Le texte de la bio est directement dans `bio.html`.
 
+## Jeux web réservés à l'admin
+
+Pour l'instant, les jeux navigateur ne sont visibles que par les comptes admin du site (profil Supabase `admin`, table `site_admins`) :
+- chaque page de jeu charge `js/admin-gate.js` avec `data-gate="game"` tout en haut du `<head>`. Un visiteur qui n'est pas admin voit un écran « Jeu réservé » à la place du jeu ;
+- sur l'accueil et la page Jeux, tout élément `[data-admin-only]` est masqué (borne « Jeu à la une », section Jeux navigateur, Versus, filtre « Jeux web »).
+
+Pour rouvrir les jeux à tout le monde : retirer la balise `admin-gate.js` des pages de jeu et les attributs `data-admin-only`. Attention : c'est un masquage côté navigateur, les fichiers restent techniquement accessibles.
+
 ## Briques communes des jeux (GameKit)
 
 `js/gamekit.js` + `css/gamekit.css` sont chargés sur les 15 pages de jeux (script juste après `main.js`, avant le code du jeu ; CSS en dernier) et sur `jeux.html`. Ils ne demandent aucune modification du code des jeux. Pour un nouveau jeu : ajoute ces deux balises, une scène avec l'une des classes `.game-stage`, `.pool`, `.fl`, `.chess` ou `.idle-stage` (ou l'attribut `data-gk-stage`), et son entrée dans `GAMES` en haut de `js/gamekit.js`.

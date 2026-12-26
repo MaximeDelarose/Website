@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <script src="js/admin-gate.js?v=20261227ad1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jeux · AkarisuMD</title>
   <meta name="description" content="Tous mes jeux : projets Unity et itch.io, jeux jouables directement dans le navigateur, et le Versus entre amis de 2 à 4 joueurs.">
@@ -55,7 +56,7 @@
 
   <section class="page-banner">
     <canvas class="pixel-scene" data-seed="13" data-compact="true" aria-hidden="true"></canvas>
-    <div class="banner-title"><div class="wrap"><div class="panel"><span class="kicker">Unity, itch.io, navigateur & versus</span><h1>Jeux</h1></div></div></div>
+    <div class="banner-title"><div class="wrap"><div class="panel"><span class="kicker">Unity, itch.io<span data-admin-only>, navigateur & versus</span></span><h1>Jeux</h1></div></div></div>
   </section>
 
   <main id="main" class="games-hub">
@@ -73,7 +74,7 @@
             <select data-tag-select></select>
           </label>
         </div>
-        <p class="lib-status"><span data-count aria-live="polite"></span><button type="button" class="lib-reset" data-reset hidden>Effacer les filtres</button><a class="lib-jump" href="#versus">⚔️ Versus entre amis ↓</a></p>
+        <p class="lib-status"><span data-count aria-live="polite"></span><button type="button" class="lib-reset" data-reset hidden>Effacer les filtres</button><a class="lib-jump" href="#versus" data-admin-only>⚔️ Versus entre amis ↓</a></p>
       </div>
       <div class="panel empty hub-empty" data-hub-empty hidden>
         <img src="assets/squirrel.png?v=20261118sq3" alt="" width="72" height="76">
@@ -96,7 +97,7 @@
       </div>
     </section>
 
-    <section class="hub-section" id="navigateur">
+    <section class="hub-section" id="navigateur" data-admin-only>
       <div class="wrap">
         <div class="section-head"><div><span class="kicker">Jouables ici, sans rien installer</span><h2>Jeux navigateur</h2></div></div>
         <p class="lead games-intro">Mes petits jeux maison, faits pour tourner directement dans le navigateur, sur ordinateur comme sur mobile.</p>
@@ -297,7 +298,7 @@
               <p class="card-meta">Tower defense · action RPG · solo</p>
               <p class="card-text">Choisis Églantyne la druidesse, Noctis le gardien des ombres ou Phelto le bard des miracles : chacun a ses compétences et ses propres tourelles (ronces, spectres, cartes et dés) pour protéger le Cœur. Ramasse les croquettes, monte en niveau, choisis tes améliorations et affronte un mini-boss et un boss. Au clavier et à la souris sur PC, ou avec joystick et boutons de compétences sur téléphone. Prototype jouable, version PC de Steam à venir.</p>
               <ul class="tags"><li>Tower defense</li><li>Action RPG</li><li>3 héros</li><li>Clavier + souris</li><li>Mobile</li><li>Nouveau</li></ul>
-              <a class="btn btn-small" href="catower.html">▶ Jouer</a>
+              <a class="btn btn-small" href="quelle-vie.html">▶ Jouer</a>
             </div>
           </article>
           <article class="card">
@@ -314,7 +315,7 @@
       </div>
     </section>
 
-    <section class="hub-section vs-section" id="versus">
+    <section class="hub-section vs-section" id="versus" data-admin-only>
       <div class="wrap" data-versus>
         <div class="section-head"><div><span class="kicker">Entre amis, de 2 à 4 joueurs</span><h2>Versus</h2></div></div>
         <p class="lead">Crée une party, envoie le code à tes amis et enchaînez les manches sur les jeux du site : 1 contre 1, 2 contre 2, chacun pour soi… Le meilleur de chaque manche marque un point, le premier au but remporte la party. Les connexions aux jeux se font toutes seules.</p>
@@ -347,7 +348,7 @@
   <script src="js/data.js?v=20261118ft1"></script>
   <script src="js/auth.js?v=20261103re4"></script>
   <script src="js/leaderboard.js?v=20261103re4"></script>
-  <script src="js/main.js?v=20261127bn1"></script>
+  <script src="js/main.js?v=20261227ad1"></script>
   <script src="js/gamekit.js?v=20261127bn1"></script>
   <script src="js/party-modes.js?v=20261116vs3"></script>
   <script src="js/party.js?v=20261116vs3"></script>
