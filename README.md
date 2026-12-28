@@ -117,6 +117,8 @@ Pour l'instant, les jeux navigateur ne sont visibles que par les comptes admin d
 - chaque page de jeu charge `js/admin-gate.js` avec `data-gate="game"` tout en haut du `<head>`. Un visiteur qui n'est pas admin voit un écran « Jeu réservé » à la place du jeu ;
 - sur l'accueil et la page Jeux, tout élément `[data-admin-only]` est masqué (borne « Jeu à la une », section Jeux navigateur, Versus, filtre « Jeux web »).
 
+Un admin a un bouton tout en haut de chaque page pour basculer entre « Mode admin » et « Vue visiteur » (le site tel que le voit un non-admin).
+
 Pour rouvrir les jeux à tout le monde : retirer la balise `admin-gate.js` des pages de jeu et les attributs `data-admin-only`. Attention : c'est un masquage côté navigateur, les fichiers restent techniquement accessibles.
 
 ## Briques communes des jeux (GameKit)
